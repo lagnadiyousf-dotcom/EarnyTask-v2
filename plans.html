@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="stack plans-page">
+    <section class="card">
+        <div class="plan-header">
+            <div>
+                <h2>Plans</h2>
+                <p class="muted">Simple pricing for families.</p>
+            </div>
+            <div class="plan-note">
+                <span class="pill">Cancel anytime</span>
+                <span class="pill">Secure checkout</span>
+            </div>
+        </div>
+
+        <div class="plan-grid">
+            <article class="plan-card">
+                <div class="plan-top">
+                    <div class="plan-title">Free</div>
+                    {% if not is_premium %}
+                        <span class="plan-badge muted">Current</span>
+                    {% endif %}
+                </div>
+                <div class="plan-price">
+                    <span class="plan-amount">$0</span>
+                    <span class="plan-cycle">/ month</span>
+                </div>
+                <ul class="plan-features">
+                    <li>{{ free_limits.children }} child profile</li>
+                    <li>{{ free_limits.templates }} chore templates</li>
+                    <li>Recurring chore calendar</li>
+                    <li>Basic progress tracking</li>
+                </ul>
+                <div class="plan-cta">
+                    <span class="muted">Good for getting started.</span>
+                </div>
+            </article>
+
+            <article class="plan-card featured">
+                <div class="plan-top">
+                    <div class="plan-title">Premium</div>
+                    {% if is_premium %}
+                        <span class="plan-badge">Current</span>
+                    {% else %}
+                        <span class="plan-badge">Most popular</span>
+                    {% endif %}
+                </div>
+                <div class="plan-price">
+                    <span class="plan-amount">$2</span>
+                    <span class="plan-cycle">/ month</span>
+                </div>
+                <ul class="plan-features">
+                    <li>Unlimited children and templates</li>
+                    <li>Advanced analytics and streaks</li>
+                    <li>Family invites and roles</li>
+                </ul>
+                <div class="plan-cta">
+                    {% if is_premium and can_checkout %}
+                        <form method="POST" action="{{ url_for('billing_portal') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <button class="btn ghost">Manage subscription</button>
+                        </form>
+                    {% elif can_checkout %}
+                        <form action="{{ url_for('create_checkout') }}" method="POST">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <button class="btn accent">Upgrade now</button>
+                        </form>
+                    {% elif current_user.is_authenticated %}
+                        <p class="muted">Open a family as a parent to manage billing.</p>
+                    {% else %}
+                        <a class="btn accent" href="{{ url_for('signup') }}">Create account</a>
+                    {% endif %}
+                </div>
+            </article>
+        </div>
+    </section>
+</div>
+{% endblock %}

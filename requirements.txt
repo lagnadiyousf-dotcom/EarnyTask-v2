@@ -1,0 +1,7 @@
+Flask
+Flask-SQLAlchemy
+stripe
+gunicorn
+Flask-Login
+Authlib
+psycopg2-binary

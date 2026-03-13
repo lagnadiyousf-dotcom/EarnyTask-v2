@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="stack child-dashboard">
+    <section class="child-hero card">
+        <div>
+            <p class="muted">Child dashboard</p>
+            <h1>Hi{% if first_name %}, {{ first_name }}{% endif %}</h1>
+        </div>
+        <div class="child-hero-actions">
+            <a href="{{ url_for('chore_calendar') }}" class="btn ghost">Calendar</a>
+            {% if view_as_parent %}
+                <a href="{{ url_for('view_parent') }}" class="btn ghost">Back to parent view</a>
+            {% endif %}
+        </div>
+    </section>
+
+    {% if not child %}
+    <section class="card">
+        <h3>Child profile not linked</h3>
+        <p class="muted">Ask a parent to connect this account to a child profile.</p>
+    </section>
+    {% else %}
+    <section class="child-stats">
+        <article class="child-stat card">
+            <p class="muted">Current balance</p>
+            <h2>${{ "%.2f"|format(child.balance) }}</h2>
+            <p class="muted">{{ streak }} day streak</p>
+        </article>
+        <article class="child-stat card">
+            <p class="muted">Total earnings</p>
+            <h2>${{ "%.2f"|format(total_earnings) }}</h2>
+            <p class="muted">All approved chores</p>
+        </article>
+        <article class="child-stat card">
+            <p class="muted">Streak status</p>
+            <h2>{{ streak_status }}</h2>
+            <p class="muted">Keep completing chores to grow</p>
+        </article>
+        <article class="child-stat card">
+            <p class="muted">Level</p>
+            <h2>{{ xp_info.level_label }}</h2>
+            <div class="xp-bar">
+                <div class="xp-fill" style="width: {{ xp_info.progress_pct }}%;"></div>
+            </div>
+            <p class="muted">{{ xp_info.xp }} XP · {{ xp_info.xp_to_next }} XP to next</p>
+        </article>
+    </section>
+
+    <section class="card">
+        <h3>7-day earnings</h3>
+        <div class="mini-chart">
+            {% set max_value = weekly_earnings|max if weekly_earnings else 0 %}
+            {% for value in weekly_earnings %}
+                {% set height = ((value / max_value) * 100) if max_value > 0 else 6 %}
+                <div class="mini-bar">
+                    <div class="mini-bar-fill" style="height: {{ height|round(0, 'ceil')|int }}%;"></div>
+                    <span class="mini-bar-label">{{ weekly_labels[loop.index0] }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+
+    <section class="card child-calendar">
+        <div class="child-calendar-head">
+            <div>
+                <h3>My calendar</h3>
+                <p class="muted">{{ child_calendar_month_label }}</p>
+            </div>
+            <a href="{{ url_for('chore_calendar') }}" class="btn ghost small">Open full calendar</a>
+        </div>
+        <div class="calendar-scroll">
+            <div class="calendar-grid weekdays compact">
+                <div>Sun</div>
+                <div>Mon</div>
+                <div>Tue</div>
+                <div>Wed</div>
+                <div>Thu</div>
+                <div>Fri</div>
+                <div>Sat</div>
+            </div>
+            <div class="calendar-weeks child-calendar-weeks">
+                {% for week in child_calendar_matrix %}
+                    <div class="calendar-grid child-calendar-grid">
+                        {% for cell in week %}
+                            <article class="day-cell {% if not cell.in_month %}out{% endif %} {% if cell.is_today %}today{% endif %}">
+                                <div class="day-number">{{ cell.day }}</div>
+                                <div class="day-events">
+                                    {% for event in cell.events[:2] %}
+                                        <div class="event-pill {{ event.status }}">
+                                            <span class="event-title">{{ event.title }}</span>
+                                            <span class="event-meta">${{ "%.2f"|format(event.value) }} - {{ event.status|capitalize }}</span>
+                                        </div>
+                                    {% endfor %}
+                                    {% if cell.events|length > 2 %}
+                                        <span class="tiny muted">+{{ cell.events|length - 2 }} more</span>
+                                    {% endif %}
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h3>Badges</h3>
+        <div class="badge-row">
+            {% for badge in badges %}
+                <span class="badge">{{ badge.title }}</span>
+            {% else %}
+                <span class="muted">No badges yet.</span>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="card">
+        <h3>Chores</h3>
+        <div class="table">
+            <div class="table-head">
+                <span>Chore</span>
+                <span>Due</span>
+                <span>Status</span>
+                <span>Action</span>
+            </div>
+            {% for chore in chores %}
+                <div class="table-row">
+                    <span>{{ chore.template.title }}</span>
+                    <span>{{ chore.due_date.strftime("%b %d") }}</span>
+                    <span class="status {{ chore.status }}">{{ chore.status }}</span>
+                    <span>
+                        {% if chore.status == "pending" %}
+                            {% if not view_as_parent %}
+                                <form method="POST" action="{{ url_for('complete_chore', instance_id=chore.id) }}" class="note-form">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <input type="text" name="note" placeholder="Optional note">
+                                    <button class="btn small">Done</button>
+                                </form>
+                            {% else %}
+                                <span class="muted">Child action</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="muted">No action</span>
+                        {% endif %}
+                    </span>
+                </div>
+            {% else %}
+                <p class="muted">No chores assigned yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

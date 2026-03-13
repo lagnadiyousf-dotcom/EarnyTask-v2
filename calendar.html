@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="stack calendar-page">
+    <section class="card calendar-head">
+        <div>
+            <p class="muted">Chore calendar</p>
+            <h2>{{ month_label }}</h2>
+            <p class="muted">See what chores are due each day.</p>
+        </div>
+        <div class="calendar-nav">
+            <a class="btn ghost" href="{{ url_for('chore_calendar', year=prev_year, month=prev_month) }}">Previous</a>
+            <a class="btn ghost" href="{{ url_for('chore_calendar') }}">Today</a>
+            <a class="btn ghost" href="{{ url_for('chore_calendar', year=next_year, month=next_month) }}">Next</a>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="calendar-scroll">
+            <div class="calendar-grid weekdays">
+                <div>Sun</div>
+                <div>Mon</div>
+                <div>Tue</div>
+                <div>Wed</div>
+                <div>Thu</div>
+                <div>Fri</div>
+                <div>Sat</div>
+            </div>
+            <div class="calendar-weeks">
+                {% for week in calendar_matrix %}
+                    <div class="calendar-grid">
+                        {% for day in week %}
+                            <article class="day-cell{% if not day.in_month %} out{% endif %}{% if day.is_today %} today{% endif %}">
+                                <div class="day-number">{{ day.day }}</div>
+                                <div class="day-events">
+                                    {% for event in day.events[:3] %}
+                                        <div class="event-pill {{ event.status }}">
+                                            <span class="event-title">{{ event.title }}</span>
+                                            {% if membership.role == "parent" %}
+                                                <span class="event-meta">{{ event.child_name }}</span>
+                                            {% endif %}
+                                        </div>
+                                    {% endfor %}
+                                    {% if day.events|length > 3 %}
+                                        <div class="muted tiny">+{{ day.events|length - 3 }} more</div>
+                                    {% endif %}
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h3>Status key</h3>
+        <div class="activity-legend">
+            <span class="legend-item"><span class="legend-dot pending"></span>Pending</span>
+            <span class="legend-item"><span class="legend-dot completed"></span>Completed</span>
+            <span class="legend-item"><span class="legend-dot approved"></span>Approved</span>
+        </div>
+    </section>
+</div>
+{% endblock %}

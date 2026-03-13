@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="stack">
+    <section class="card">
+        <h2>Add chore</h2>
+        <form class="form-stack" action="{{ url_for('chore_new') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="text" name="title" placeholder="Chore name" required>
+            <input type="number" name="value" placeholder="Reward amount" step="0.5" min="0.5" value="1">
+            <select name="recurrence">
+                <option value="daily">Daily</option>
+                <option value="weekly" selected>Weekly</option>
+                <option value="monthly">Monthly</option>
+            </select>
+            {% if children %}
+                <select name="assigned_child_id" required>
+                    <option value="">Assign to child</option>
+                    {% for child in children %}
+                        <option value="{{ child.id }}">{{ child.name }}</option>
+                    {% endfor %}
+                </select>
+            {% else %}
+                <span class="muted">Add a child before creating chores.</span>
+                <a class="btn small ghost" href="{{ url_for('child_new') }}">Add child</a>
+            {% endif %}
+            {% if not is_premium and templates|length >= free_limits.templates %}
+                <span class="muted">Free limit reached. Upgrade in Plans.</span>
+            {% else %}
+                <button class="btn">Save chore</button>
+            {% endif %}
+            <a class="btn ghost" href="{{ url_for('dashboard') }}">Back</a>
+        </form>
+    </section>
+</div>
+{% endblock %}

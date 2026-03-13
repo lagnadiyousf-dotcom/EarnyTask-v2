@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="stack landing-page">
+    <section class="landing-hero">
+        <div>
+            <p class="eyebrow">EarnyTask</p>
+            <h1>Simple chores. Clear rewards.</h1>
+            <p class="muted">A calm family app for assigning chores, approving progress, and tracking goals without complexity.</p>
+            <div class="landing-cta">
+                <a class="btn accent" href="{{ url_for('signup') }}">Start free</a>
+                <a class="btn ghost" href="{{ url_for('login') }}">Parent login</a>
+                <a class="btn ghost" href="{{ url_for('child_register') }}">Child login</a>
+            </div>
+        </div>
+        <div class="landing-card">
+            <h3>How it works</h3>
+            <div class="landing-metric">
+                <span>1. Add child profiles</span>
+            </div>
+            <div class="landing-metric">
+                <span>2. Assign recurring chores</span>
+            </div>
+            <div class="landing-metric">
+                <span>3. Approve and reward</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="feature-grid">
+        <div class="feature-card">
+            <h3>Easy for families</h3>
+            <p class="muted">Simple actions and plain language for daily use.</p>
+        </div>
+        <div class="feature-card">
+            <h3>Parent and child views</h3>
+            <p class="muted">Each account sees only what they need.</p>
+        </div>
+        <div class="feature-card">
+            <h3>Mobile-friendly</h3>
+            <p class="muted">Works smoothly on phone and desktop.</p>
+        </div>
+    </section>
+</div>
+{% endblock %}

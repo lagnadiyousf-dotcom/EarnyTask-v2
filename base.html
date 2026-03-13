@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>EarnyTask</title>
+    <meta name="description" content="EarnyTask helps families run chores, rewards, and streaks with clear parent and child workflows.">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <meta name="theme-color" content="#2F80ED">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="EarnyTask">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='logo.svg') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-mark">
+                <img src="{{ url_for('static', filename='logo.svg') }}" alt="EarnyTask logo">
+            </div>
+            <div class="brand-text">
+                <div class="brand-title">EarnyTask</div>
+                <div class="brand-sub">Family chores, leveled up</div>
+            </div>
+        </div>
+        <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Open navigation">
+            <span class="nav-toggle-bar"></span>
+            <span class="nav-toggle-bar"></span>
+            <span class="nav-toggle-bar"></span>
+        </button>
+        <nav class="nav" id="nav-menu">
+            <div class="nav-links">
+                {% if current_user.is_authenticated %}
+                    {% if is_child_account %}
+                        <a href="{{ url_for('logout') }}" class="btn small ghost">Log out</a>
+                    {% else %}
+                        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                        <a href="{{ url_for('chore_calendar') }}">Calendar</a>
+                        <a href="{{ url_for('analytics') }}">Analytics</a>
+                        <a href="{{ url_for('families') }}">Family</a>
+                        <a href="{{ url_for('plans') }}">Plans</a>
+                        <a href="{{ url_for('logout') }}" class="btn small ghost">Log out</a>
+                    {% endif %}
+                {% else %}
+                    <a href="{{ url_for('login') }}">Log in</a>
+                    <a href="{{ url_for('signup') }}" class="btn small">Create account</a>
+                {% endif %}
+            </div>
+            {% if not is_child_account %}
+                <div class="nav-actions">
+                    <div class="theme-switch">
+                        <button class="theme-dot" data-theme="mint" title="Mint"></button>
+                        <button class="theme-dot sunset" data-theme="sunset" title="Sunset"></button>
+                        <button class="theme-dot sky" data-theme="sky" title="Sky"></button>
+                        <button class="theme-dot lilac" data-theme="lilac" title="Lilac"></button>
+                    </div>
+                    <button id="install-app-btn" class="btn small ghost hidden">Install app</button>
+                </div>
+            {% endif %}
+        </nav>
+    </header>
+    <div class="nav-overlay" id="nav-overlay" aria-hidden="true"></div>
+
+    <main class="page">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="alerts">
+                    {% for category, message in messages %}
+                        <div class="alert {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+    {% if current_user.is_authenticated %}
+        {% set path = request.path %}
+        <nav class="mobile-tabs" aria-label="Primary">
+            {% if is_child_account %}
+                <a href="{{ url_for('dashboard') }}" class="tab{% if path.startswith('/dashboard') %} active{% endif %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5v7.5a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                    <span class="tab-label">Home</span>
+                </a>
+                <a href="{{ url_for('chore_calendar') }}" class="tab{% if path.startswith('/calendar') %} active{% endif %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v3M17 3v3M4 8h16M5 6h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    <span class="tab-label">Calendar</span>
+                </a>
+                <a href="{{ url_for('logout') }}" class="tab danger">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l-4-4 4-4M6 13h9M14 7h3a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span class="tab-label">Log out</span>
+                </a>
+            {% else %}
+                <a href="{{ url_for('dashboard') }}" class="tab{% if path.startswith('/dashboard') %} active{% endif %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5v7.5a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                    <span class="tab-label">Home</span>
+                </a>
+                <a href="{{ url_for('chore_calendar') }}" class="tab{% if path.startswith('/calendar') %} active{% endif %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v3M17 3v3M4 8h16M5 6h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    <span class="tab-label">Calendar</span>
+                </a>
+                <a href="{{ url_for('analytics') }}" class="tab{% if path.startswith('/analytics') %} active{% endif %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V9M12 19V5M19 19v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    <span class="tab-label">Analytics</span>
+                </a>
+                <a href="{{ url_for('families') }}" class="tab{% if path.startswith('/families') %} active{% endif %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm10 0a3 3 0 1 0-3-3 3 3 0 0 0 3 3zM2.5 19a4.5 4.5 0 0 1 9 0M12.5 19a4.5 4.5 0 0 1 9 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                    <span class="tab-label">Family</span>
+                </a>
+                <a href="{{ url_for('plans') }}" class="tab{% if path.startswith('/plans') %} active{% endif %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM7 15h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    <span class="tab-label">Plans</span>
+                </a>
+            {% endif %}
+        </nav>
+    {% endif %}
+    <script>
+        const setTheme = (name) => {
+            document.documentElement.setAttribute("data-theme", name);
+            localStorage.setItem("earnytask-theme", name);
+        };
+        const saved = localStorage.getItem("earnytask-theme") || "mint";
+        setTheme(saved);
+        document.querySelectorAll(".theme-dot").forEach((btn) => {
+            btn.addEventListener("click", () => setTheme(btn.dataset.theme));
+        });
+        const navToggle = document.getElementById("nav-toggle");
+        const navMenu = document.getElementById("nav-menu");
+        const navOverlay = document.getElementById("nav-overlay");
+        const closeNav = () => {
+            navMenu?.classList.remove("open");
+            navToggle?.setAttribute("aria-expanded", "false");
+            document.body.classList.remove("nav-open");
+            navOverlay?.classList.remove("open");
+        };
+        navToggle?.addEventListener("click", () => {
+            const isOpen = navMenu?.classList.toggle("open");
+            navToggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+            document.body.classList.toggle("nav-open", Boolean(isOpen));
+            navOverlay?.classList.toggle("open", Boolean(isOpen));
+        });
+        navOverlay?.addEventListener("click", closeNav);
+        document.querySelectorAll(".nav a").forEach((link) => {
+            link.addEventListener("click", closeNav);
+        });
+        window.addEventListener("resize", () => {
+            if (window.innerWidth > 720) {
+                closeNav();
+            }
+        });
+        let deferredPrompt = null;
+        const installButton = document.getElementById("install-app-btn");
+        window.addEventListener("beforeinstallprompt", (event) => {
+            event.preventDefault();
+            deferredPrompt = event;
+            installButton?.classList.remove("hidden");
+        });
+        installButton?.addEventListener("click", async () => {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            installButton.classList.add("hidden");
+        });
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("{{ url_for('static', filename='sw.js') }}");
+            });
+        }
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

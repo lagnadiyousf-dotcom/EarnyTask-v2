@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="stack">
+    <section class="card">
+        <h2>Add child</h2>
+        <form class="form-stack" action="{{ url_for('child_new') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="text" name="name" placeholder="Child first name" required>
+            <select name="gender">
+                <option value="">Gender (optional)</option>
+                <option value="girl">Girl</option>
+                <option value="boy">Boy</option>
+                <option value="nonbinary">Non-binary</option>
+                <option value="prefer_not">Prefer not to say</option>
+            </select>
+            <input type="text" name="relationship" placeholder="Relationship (e.g. Daughter)">
+            <input type="date" name="birthdate">
+            <input type="text" name="goal_name" placeholder="Goal (e.g. New bike)">
+            <input type="number" name="goal_amount" placeholder="Goal amount" step="0.5" min="0.5">
+            <select name="avatar_color">
+                {% for color in avatar_colors %}
+                    <option value="{{ color }}">{{ color|capitalize }}</option>
+                {% endfor %}
+            </select>
+            {% if not is_premium and children|length >= free_limits.children %}
+                <span class="muted">Free limit reached. Upgrade in Plans.</span>
+            {% else %}
+                <button class="btn">Save child</button>
+            {% endif %}
+            <a class="btn ghost" href="{{ url_for('dashboard') }}">Back</a>
+        </form>
+    </section>
+</div>
+{% endblock %}

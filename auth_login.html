@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="auth">
+    <div class="card auth-card">
+        <h2>Parent login</h2>
+        <p class="muted">Sign in with your email and password.</p>
+        <form class="form-stack" method="POST" action="{{ url_for('login') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="email" name="email" placeholder="Email" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <button class="btn accent">Log in</button>
+        </form>
+        <p class="muted">No account yet? <a href="{{ url_for('signup') }}">Create account</a></p>
+        <p class="muted">Child account? <a href="{{ url_for('child_register') }}">Join with invite code</a></p>
+    </div>
+</section>
+{% endblock %}

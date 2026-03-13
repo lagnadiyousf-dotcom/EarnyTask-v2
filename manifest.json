@@ -1,0 +1,16 @@
+{
+  "name": "EarnyTask",
+  "short_name": "EarnyTask",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#CFE5F1",
+  "theme_color": "#2F80ED",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/static/logo.svg",
+      "sizes": "160x160",
+      "type": "image/svg+xml"
+    }
+  ]
+}

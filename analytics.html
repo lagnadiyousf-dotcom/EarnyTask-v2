@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="stack analytics-page">
+    <section class="card analytics-head">
+        <div>
+            <p class="muted">Analytics</p>
+            <h2>{{ family.name }}</h2>
+        </div>
+    </section>
+
+    <section class="stats">
+        <article class="stat">
+            <div class="stat-number">{{ total }}</div>
+            <div class="stat-label">Total chores</div>
+        </article>
+        <article class="stat">
+            <div class="stat-number">{{ completed }}</div>
+            <div class="stat-label">Completed</div>
+        </article>
+        <article class="stat">
+            <div class="stat-number">{{ approved }}</div>
+            <div class="stat-label">Approved</div>
+        </article>
+        <article class="stat">
+            <div class="stat-number">{{ completion_rate }}%</div>
+            <div class="stat-label">Completion rate</div>
+        </article>
+    </section>
+
+    <section class="card">
+        <h3>Progress</h3>
+        <div class="metric-row">
+            <div class="metric-title">Completed vs total</div>
+            <div class="metric-value">{{ completion_rate }}%</div>
+        </div>
+        <div class="progress analytics-progress">
+            <div class="progress-fill" style="width: {{ completion_rate }}%;"></div>
+        </div>
+
+        <div class="metric-row">
+            <div class="metric-title">Approved vs completed</div>
+            <div class="metric-value">{{ approval_rate }}%</div>
+        </div>
+        <div class="progress analytics-progress">
+            <div class="progress-fill alt" style="width: {{ approval_rate }}%;"></div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h3>Last 7 days</h3>
+        <div class="activity-legend">
+            <span class="legend-item">
+                <span class="legend-dot"></span>
+                Completed
+            </span>
+            <span class="legend-item">
+                <span class="legend-dot alt"></span>
+                Approved
+            </span>
+        </div>
+        <div class="activity-chart">
+            {% for label in week_labels %}
+                {% set i = loop.index0 %}
+                {% set completed_height = ((week_completed[i] / week_max) * 100) if week_max > 0 else 0 %}
+                {% set approved_height = ((week_approved[i] / week_max) * 100) if week_max > 0 else 0 %}
+                <div class="activity-day">
+                    <div class="activity-bars">
+                        <div class="activity-bar completed" style="height: {{ completed_height|round(0, 'ceil')|int }}%;"></div>
+                        <div class="activity-bar approved" style="height: {{ approved_height|round(0, 'ceil')|int }}%;"></div>
+                    </div>
+                    <div class="activity-label">{{ label }}</div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="card">
+        <h3>Kids</h3>
+        <div class="streak-grid">
+            {% for child in children %}
+                <div class="streak-card">
+                    <div class="streak-header">
+                        <div class="avatar">{{ child.name[:1]|upper }}</div>
+                        <div>
+                            <div class="streak-name">{{ child.name }}</div>
+                            <div class="muted">{{ streaks.get(child.id, 0) }} day streak</div>
+                        </div>
+                    </div>
+                    <div class="metric-row compact">
+                        <div class="metric-title">Current balance</div>
+                        <div class="metric-value">${{ "%.2f"|format(child_balances.get(child.id, 0)) }}</div>
+                    </div>
+                    {% if is_premium %}
+                    <div class="badge-row">
+                        {% for badge in achievements.get(child.id, []) %}
+                            <span class="badge">{{ badge.title }}</span>
+                        {% else %}
+                            <span class="muted">No badges yet.</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            {% else %}
+                <p class="muted">No children added yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

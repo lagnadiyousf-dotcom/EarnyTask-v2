@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="stack families-page">
+    <section class="card">
+        <h2>Family</h2>
+        <div class="family-list">
+            {% for family in families %}
+                <div class="family-row split">
+                    <div>
+                        <div class="family-name">{{ family.name }}</div>
+                        <div class="muted">Created {{ family.created_at.strftime("%b %d, %Y") }}</div>
+                    </div>
+                    <a class="btn small" href="{{ url_for('select_family', family_id=family.id) }}">Open</a>
+                </div>
+            {% else %}
+                <p class="muted">No families yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="card">
+        <h3>Create new family</h3>
+        <form class="form-stack" method="POST" action="{{ url_for('families') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="text" name="name" placeholder="Family name" required>
+            <button class="btn accent">Create family</button>
+        </form>
+    </section>
+
+    {% if active_family %}
+    <section class="card">
+        <h3>Members</h3>
+        <div class="family-list">
+            {% for member in family_members %}
+                <div class="family-row split">
+                    <div>
+                        <div class="family-name">{{ member.name }}</div>
+                        <div class="muted">{{ member.email }}</div>
+                    </div>
+                    <span class="role-pill">{{ member.role }}</span>
+                </div>
+            {% else %}
+                <p class="muted">No members yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if is_premium and active_membership and active_membership.role == 'parent' %}
+    <section class="card">
+        <h3>Invite links</h3>
+        <form class="form-inline" method="POST" action="{{ url_for('create_invite') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <select name="role">
+                <option value="parent">Invite parent</option>
+                <option value="child">Invite child</option>
+            </select>
+            <button class="btn accent">Create invite link</button>
+        </form>
+        <div class="family-list">
+            {% for invite in invites %}
+                <div class="family-row">
+                    <div class="invite-url">
+                        {{ app_domain }}/invite/{{ invite.token }}
+                    </div>
+                    <div class="muted">Role: {{ invite.role }} | Expires: {{ invite.expires_at.strftime("%b %d") }}</div>
+                </div>
+            {% else %}
+                <p class="muted">No invite links yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
